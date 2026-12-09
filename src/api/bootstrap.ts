@@ -29,8 +29,19 @@ const reportUnauthorized = (error: unknown): Promise<boolean> => {
   const handler = onHostError
   if (handler) {
     try {
-      // Not awaited
-      handler(error)
+      // Not awaited: the immediate `false` (no retry) must stand. An async
+      // handler (e.g. the dashboard's re-authentication) may reject; catch
+      // and log that so it cannot leak as an unhandled rejection.
+      const result = handler(error) as unknown
+      if (
+        result &&
+        typeof (result as PromiseLike<unknown>).then === 'function'
+      ) {
+        Promise.resolve(result as PromiseLike<unknown>).catch((reason) => {
+          // Leave a trace without changing the no-retry contract.
+          console.warn('appState.onError rejected after a 401:', reason)
+        })
+      }
     } catch {
       // the 401 rejection must win
     }

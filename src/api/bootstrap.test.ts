@@ -329,6 +329,47 @@ describe('bootstrap', () => {
       expect(second).toHaveBeenCalledTimes(1)
     })
 
+    it('does not leak an unhandled rejection when an async onError rejects', async () => {
+      // The repo has no @types/node; reach the Node process through a narrow
+      // structural type instead of adding a devDependency for one test.
+      const proc = (
+        globalThis as unknown as {
+          process: {
+            on(e: 'unhandledRejection', l: (r: unknown) => void): void
+            off(e: 'unhandledRejection', l: (r: unknown) => void): void
+          }
+        }
+      ).process
+      const unhandled = vi.fn()
+      proc.on('unhandledRejection', unhandled)
+      try {
+        // A plain function, not vi.fn: the mock wrapper attaches its own
+        // handler to a returned promise (settledResults), hiding the leak.
+        let onErrorCalls = 0
+        const onError = () => {
+          onErrorCalls += 1
+          return Promise.reject(new Error('reauth failed'))
+        }
+        bootstrap.setApiCredentials('tenant-a', 'tok', {
+          emporixApiUrl: HOST_URL,
+          onError,
+        })
+        const api = install(unauthorizedTransport())
+
+        await expect(api.get(PATH)).rejects.toMatchObject({
+          response: { status: 401 },
+        })
+        expect(onErrorCalls).toBe(1)
+
+        // Give the rejected handler promise time to be reported as unhandled.
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        await new Promise((resolve) => setTimeout(resolve, 10))
+        expect(unhandled).not.toHaveBeenCalled()
+      } finally {
+        proc.off('unhandledRejection', unhandled)
+      }
+    })
+
     it('still rejects with the 401 when onError throws', async () => {
       const onError = vi.fn(() => {
         throw new Error('host handler failed')

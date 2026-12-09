@@ -76,17 +76,26 @@ export const useApiCredentials = (
   const previousRef = useRef<{
     tenant: string
     token: string
+    emporixApiUrl: AppState['emporixApiUrl']
     onError: AppState['onError']
-  }>({ tenant: '', token: '', onError: undefined })
+  }>({ tenant: '', token: '', emporixApiUrl: undefined, onError: undefined })
 
   useLayoutEffect(() => {
     if (
       previousRef.current.tenant !== tenant ||
       previousRef.current.token !== token ||
+      previousRef.current.emporixApiUrl !== emporixApiUrl ||
       previousRef.current.onError !== onError
     ) {
-      previousRef.current = { tenant, token, onError }
       setApiCredentials(tenant, token, { emporixApiUrl, onError })
+      // Only after a successful call: a configuration throw must not mark
+      // these inputs as applied. In React a commit-phase throw unmounts the
+      // remote (an error boundary reconciles without reusing children), so a
+      // remount starts with a fresh ref — the real recovery guarantee is that
+      // the init-once flag is only set on success. Writing the ref after the
+      // call keeps it truthful about what was applied (mock-level guard in
+      // bootstrap.test.ts).
+      previousRef.current = { tenant, token, emporixApiUrl, onError }
     }
   }, [tenant, token, emporixApiUrl, onError])
 }

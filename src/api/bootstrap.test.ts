@@ -225,6 +225,47 @@ describe('bootstrap', () => {
       expect(await baseUrlOfRequest()).toBe(HOST_URL)
     })
 
+    it('retries initialisation on the same instance once a valid host URL arrives', async () => {
+      vi.stubEnv('VITE_API_URL', '')
+
+      expect(() =>
+        bootstrap.useApiCredentials('tenant-a', 'tok', { emporixApiUrl: '  ' })
+      ).toThrow(/VITE_API_URL/)
+
+      // Mock-level regression guard: real React never keeps the instance
+      // after a commit-phase throw (the remount path is the next test), but
+      // the persistent mocked hook state pins the fix directly — red on the
+      // pre-fix code, where the ref was written before the throw and
+      // emporixApiUrl was not compared, so this call was skipped.
+      bootstrap.useApiCredentials('tenant-a', 'tok', {
+        emporixApiUrl: HOST_URL,
+      })
+
+      expect(await baseUrlOfRequest()).toBe(HOST_URL)
+    })
+
+    it('recovers across a remount after a failed first initialisation', async () => {
+      vi.stubEnv('VITE_API_URL', '')
+
+      expect(() =>
+        bootstrap.useApiCredentials('tenant-a', 'tok', { emporixApiUrl: '  ' })
+      ).toThrow(/VITE_API_URL/)
+
+      // In real React a commit-phase throw unmounts the remote (or stops at an
+      // error boundary) and the next mount starts with fresh hook state. The
+      // guarantee that must survive the throw lives in module state: the
+      // init-once flag is only set after a successful createApiClient call.
+      // Simulate the remount and retry with a usable host URL:
+      hookState.ref = undefined
+      hookState.lastDeps = undefined
+
+      bootstrap.useApiCredentials('tenant-a', 'tok', {
+        emporixApiUrl: HOST_URL,
+      })
+
+      expect(await baseUrlOfRequest()).toBe(HOST_URL)
+    })
+
     it('forwards a new onError so the latest handler fires on a 401', async () => {
       const first = vi.fn()
       const second = vi.fn()

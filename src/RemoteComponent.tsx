@@ -21,7 +21,7 @@ const RemoteComponent = ({
     token: 'default',
   },
 }: RemoteComponentProps) => {
-  useApiCredentials(appState.tenant, appState.token)
+  useApiCredentials(appState.tenant, appState.token, appState)
 
   const { i18n } = useTranslation()
   useEffect(() => {

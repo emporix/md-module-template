@@ -24,7 +24,7 @@ When the module is embedded in the Management Dashboard, the host passes an `app
 | `onError` | `(error: unknown) => void` | Optional; older dashboards may omit it. Host error handler; the dashboard uses it to re-authenticate on `401` responses. |
 | `onSitesChanged` | `() => void` | Optional; older dashboards may omit it. Used by the Sites Settings remote. |
 
-Extra fields sent by newer dashboards are ignored. The source of truth is the Management Dashboard contract (`src/DynamicComponent.tsx`); `src/models/AppState.model.ts` mirrors it and must be kept in sync.
+Extra fields sent by newer dashboards are ignored. The source of truth is the Management Dashboard's appState contract; `src/models/AppState.model.ts` mirrors it and must be kept in sync.
 
 The `emporixApiUrl` field was added in [management-dashboard#1592](https://github.com/emporix/management-dashboard/pull/1592) (COP-5905). It lets extensions use the same API endpoint as the dashboard instead of baking the URL into the remote build.
 

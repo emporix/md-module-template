@@ -1,6 +1,6 @@
 /**
  * Mirror of the AppState the Emporix Management Dashboard passes to remote modules.
- * Source of truth: Management Dashboard `src/DynamicComponent.tsx` (AppState). Keep in sync.
+ * Source of truth: the Management Dashboard's appState contract. Keep in sync.
  * Fields from newer dashboards that are not declared here are ignored.
  * Everything below `token` is optional: older dashboards may omit it.
  */
@@ -9,7 +9,7 @@ export type HostCurrency = {
   label?: string
   default?: boolean
   required?: boolean
-} // MD may send {}
+} // the host may send {}
 
 export type HostUser = {
   userId?: string

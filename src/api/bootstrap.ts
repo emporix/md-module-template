@@ -39,7 +39,7 @@ const reportUnauthorized = (error: unknown): Promise<boolean> => {
 }
 
 const initApiClient = (hostApiUrl: string | null | undefined): void => {
-  // Base URL is constant per MD session
+  // Base URL is constant per host session
   if (isClientReady) return
   // May throw; the flag then stays false
   const baseURL = resolveApiBaseUrl(hostApiUrl, import.meta.env.VITE_API_URL)

@@ -25,6 +25,19 @@ export default tseslint
           'warn',
           { allowConstantExport: true },
         ],
+        // The package root is the deprecated 1.x API that 2.0 removes
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [
+              {
+                name: '@emporix/api-calls',
+                message:
+                  'Import from @emporix/api-calls/next, /platform or /primereact.',
+              },
+            ],
+          },
+        ],
       },
     }
   )

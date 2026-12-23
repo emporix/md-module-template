@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useParams } from 'react-router'
-import { fetchProductCall } from '@emporix/api-calls'
+import { getProductCall, type Product } from '@emporix/api-calls/next'
 import { useExtensionContext } from '../context/ExtensionContext'
 import { getLocalizedText } from '../helpers/localized.helpers'
-import { Product } from '../models/Product.model'
 import styles from './Detail.module.scss'
 
 const Detail = () => {
@@ -22,7 +21,7 @@ const Detail = () => {
     setIsLoading(true)
     const load = async () => {
       try {
-        const data = await fetchProductCall(tenant, productId)
+        const data = await getProductCall(productId, undefined, { tenant })
         setProduct(data)
       } catch (err) {
         setError(err instanceof Error ? err : new Error(String(err)))

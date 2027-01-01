@@ -46,6 +46,18 @@ When an API call answers `401`, the failure is reported to `appState.onError` (w
 
 `contentLanguage`, `currency`, `user` and `onSitesChanged` are declared in the type but not wired into the API client (wiring `contentLanguage` would switch localized fields from maps to plain strings).
 
+### API calls
+
+Import API calls and their types from the package's entry points, never from the package root. The root is the deprecated 1.x API that 2.0 removes, and ESLint rejects imports from it.
+
+| Entry point | Content |
+|-------------|---------|
+| `@emporix/api-calls/next` | The client and one function per API request, for example `listProductsCall` in `src/pages/List.tsx`. |
+| `@emporix/api-calls/platform` | What the Management Dashboard shares with its modules, and operations that combine several requests. |
+| `@emporix/api-calls/primereact` | `fromDataTableState`, which turns PrimeReact table state into list parameters. |
+
+Pass the tenant from `useExtensionContext()` as the call's options, for example `getProductCall(productId, undefined, { tenant })`. The client from `src/api/bootstrap.ts` adds the token and the tenant header.
+
 Requires `@emporix/api-calls` >= 1.6.0 (this template uses ^1.12.0).
 
 ### Using AppState in this template

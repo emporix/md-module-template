@@ -18,6 +18,7 @@ Emporix **Management Dashboard extension module** — Module Federation remote. 
 |-------|-------------|--------------|
 | API env var | `VITE_API_BASE_URL` (`api-data`) | `VITE_API_URL` — see `.env.example` |
 | API auth | Generic `fetch` example | `emporix-tenant` header + `Authorization: Bearer {token}`; pass `tenant`/`token` from `useExtensionContext()` into API functions |
+| API calls | Generic `fetch` example | Calls and types from `@emporix/api-calls/next`, with `{ tenant }` as the call options; never from the package root, which 2.0 removes (ESLint rejects it) |
 | API errors | Inline `ApiError` in api module | `ApiError` from `src/models/ApiError.model.ts`; handle empty response bodies before `JSON.parse` |
 | UI library | `@emporix/component-library` (`emporix-component-library`) | **@emporix/component-library** — import styles once at `RemoteComponent`; `ToastProvider` at federated entry |
 | i18n keys | Hierarchical (`feature.section.label`) | Match existing **flat** keys (e.g. `t('usersAndGroups.titles.main')`) |

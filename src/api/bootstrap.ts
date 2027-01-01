@@ -1,4 +1,4 @@
-import { createApiClient } from '@emporix/api-calls'
+import { createApiClient } from '@emporix/api-calls/next'
 import { useLayoutEffect, useRef } from 'react'
 import type { AppState } from '../models/AppState.model'
 

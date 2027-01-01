@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { AxiosError } from 'axios'
+import axios, { AxiosError } from 'axios'
 import type { AppState } from '../models/AppState.model'
 
 // Type-level checks (proven by typecheck, no runtime assertion)
@@ -60,11 +60,15 @@ vi.mock('react', () => ({
 }))
 
 type Bootstrap = typeof import('./bootstrap')
-type ApiCalls = typeof import('@emporix/api-calls')
+type ApiCalls = typeof import('@emporix/api-calls/next')
 
 describe('bootstrap', () => {
   let bootstrap: Bootstrap
   let apiCalls: ApiCalls
+
+  // A bare client without a base URL, so that a test cannot pass on the
+  // client a previous test registered.
+  const clearApiClient = () => apiCalls.setApiClient(axios.create())
 
   const okTransport = () =>
     vi.fn(async (config: unknown) => ({
@@ -110,12 +114,12 @@ describe('bootstrap', () => {
     hookState.lastDeps = undefined
     vi.stubEnv('VITE_API_URL', BUILD_URL)
     bootstrap = await import('./bootstrap')
-    apiCalls = await import('@emporix/api-calls')
-    apiCalls.resetApiClient()
+    apiCalls = await import('@emporix/api-calls/next')
+    clearApiClient()
   })
 
   afterEach(() => {
-    apiCalls.resetApiClient()
+    clearApiClient()
     vi.unstubAllEnvs()
   })
 

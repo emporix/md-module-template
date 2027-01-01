@@ -2,10 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { DataTable } from '@emporix/component-library'
 import { useTranslation } from 'react-i18next'
-import { fetchProducts } from '@emporix/api-calls'
+import { listProductsCall, type Product } from '@emporix/api-calls/next'
 import { useExtensionContext } from '../context/ExtensionContext'
 import { getLocalizedText } from '../helpers/localized.helpers'
-import { Product } from '../models/Product.model'
 import styles from './List.module.scss'
 
 const PRODUCT_LIST_FIELDS = 'id,code,name,description,productType,media'
@@ -49,8 +48,11 @@ const List = () => {
     setIsLoading(true)
     const load = async () => {
       try {
-        const data = await fetchProducts(tenant, '', PRODUCT_LIST_FIELDS)
-        setProducts(data)
+        const { values } = await listProductsCall(
+          { fields: PRODUCT_LIST_FIELDS, withTotalCount: false },
+          { tenant }
+        )
+        setProducts(values)
       } catch (err) {
         setError(err instanceof Error ? err : new Error(String(err)))
       } finally {

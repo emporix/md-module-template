@@ -5,6 +5,10 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import eslintPluginPrettier from 'eslint-plugin-prettier/recommended'
 
+// The package root is the deprecated 1.x API that 2.0 removes
+const API_CALLS_ROOT_MESSAGE =
+  'Import from @emporix/api-calls/next, /platform or /primereact.'
+
 export default tseslint
   .config(
     { ignores: ['dist'] },
@@ -24,6 +28,23 @@ export default tseslint
         'react-refresh/only-export-components': [
           'warn',
           { allowConstantExport: true },
+        ],
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [
+              { name: '@emporix/api-calls', message: API_CALLS_ROOT_MESSAGE },
+            ],
+          },
+        ],
+        // import('...') expressions and types, which the rule above skips
+        'no-restricted-syntax': [
+          'error',
+          {
+            selector:
+              ':matches(ImportExpression, TSImportType) Literal[value="@emporix/api-calls"]',
+            message: API_CALLS_ROOT_MESSAGE,
+          },
         ],
       },
     }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useParams } from 'react-router'
-import { getProductCall, type Product } from '@emporix/api-calls/next'
+import { getProductCall, type Product } from '@emporix/api-calls'
 import { useExtensionContext } from '../context/ExtensionContext'
 import { getLocalizedText } from '../helpers/localized.helpers'
 import styles from './Detail.module.scss'

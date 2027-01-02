@@ -1,4 +1,4 @@
-import type { Localized } from '@emporix/api-calls/next'
+import type { Localized } from '@emporix/api-calls'
 
 export const getLocalizedText = (
   value: Localized | string | undefined,

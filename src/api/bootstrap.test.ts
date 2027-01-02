@@ -60,7 +60,7 @@ vi.mock('react', () => ({
 }))
 
 type Bootstrap = typeof import('./bootstrap')
-type ApiCalls = typeof import('@emporix/api-calls/next')
+type ApiCalls = typeof import('@emporix/api-calls')
 
 describe('bootstrap', () => {
   let bootstrap: Bootstrap
@@ -114,7 +114,7 @@ describe('bootstrap', () => {
     hookState.lastDeps = undefined
     vi.stubEnv('VITE_API_URL', BUILD_URL)
     bootstrap = await import('./bootstrap')
-    apiCalls = await import('@emporix/api-calls/next')
+    apiCalls = await import('@emporix/api-calls')
     clearApiClient()
   })
 

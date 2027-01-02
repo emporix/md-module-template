@@ -48,17 +48,17 @@ When an API call answers `401`, the failure is reported to `appState.onError` (w
 
 ### API calls
 
-Import API calls and their types from the package's entry points, never from the package root. The root is the deprecated 1.x API that 2.0 removes, and ESLint rejects imports from it.
+Import API calls and their types from the package's entry points.
 
 | Entry point | Content |
 |-------------|---------|
-| `@emporix/api-calls/next` | The client and one function per API request, for example `listProductsCall` in `src/pages/List.tsx`. |
+| `@emporix/api-calls` | The client and one function per API request, for example `listProductsCall` in `src/pages/List.tsx`. |
 | `@emporix/api-calls/platform` | What the Management Dashboard shares with its modules, and operations that combine several requests. |
 | `@emporix/api-calls/primereact` | `fromDataTableState`, which turns PrimeReact table state into list parameters. |
 
 Pass the tenant from `useExtensionContext()` as the call's options, for example `getProductCall(productId, undefined, { tenant })`. The client from `src/api/bootstrap.ts` adds the token and the tenant header.
 
-Requires `@emporix/api-calls` >= 1.6.0 (this template uses ^1.12.0).
+Requires `@emporix/api-calls` >= 2.0.0 (this template uses ^3.0.0). In 1.x the package root is a different, older API.
 
 ### Using AppState in this template
 
